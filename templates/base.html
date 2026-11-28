@@ -1,0 +1,82 @@
+{% import "_macros.html" as ui %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Leave Manager{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{{ 'role-' ~ g.user['role'] if g.user else 'guest' }}">
+
+{% if g.user %}
+  <!-- Animated background -->
+  <div class="app-bg"></div>
+  <div class="orb orb-1" style="opacity:.12;"></div>
+  <div class="orb orb-2" style="opacity:.1;"></div>
+  <div class="orb orb-3" style="opacity:.08;"></div>
+
+  {% set ep = request.endpoint %}
+  {% set pending_registrations = pending_registrations if pending_registrations is defined else 0 %}
+
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('dashboard') }}">
+        {{ ui.icon('calendar') }}<span>Leave Manager</span>
+      </a>
+
+      <nav class="side-nav" aria-label="Main">
+        {% if g.user['role'] == 'manager' %}
+          <a href="{{ url_for('manager_dashboard') }}" class="{{ 'active' if ep == 'manager_dashboard' }}">{{ ui.icon('dashboard') }} Dashboard</a>
+          <a href="{{ url_for('manager_employees') }}" class="{{ 'active' if ep in ('manager_employees','edit_employee') }}">{{ ui.icon('team') }} Employees</a>
+          <a href="{{ url_for('manager_registrations') }}" class="{{ 'active' if ep == 'manager_registrations' }}" style="justify-content:flex-start;">
+            {{ ui.icon('apply') }} New Accounts
+            {%- if pending_registrations %}<span class="badge-pill">{{ pending_registrations }}</span>{% endif %}
+          </a>
+        {% else %}
+          <a href="{{ url_for('dashboard') }}" class="{{ 'active' if ep == 'dashboard' }}">{{ ui.icon('dashboard') }} Dashboard</a>
+          <a href="{{ url_for('apply_leave') }}" class="{{ 'active' if ep == 'apply_leave' }}">{{ ui.icon('apply') }} Apply for leave</a>
+        {% endif %}
+        <a href="{{ url_for('profile') }}" class="{{ 'active' if ep == 'profile' }}">{{ ui.icon('profile') }} My profile</a>
+      </nav>
+
+      <div class="side-user">
+        <a class="side-user-link" href="{{ url_for('profile') }}">
+          {{ ui.avatar(g.user['full_name']) }}
+          <span>
+            <strong>{{ g.user['full_name'] }}</strong>
+            <small>{{ g.user['designation'] or g.user['role']|capitalize }}</small>
+          </span>
+        </a>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="side-logout">{{ ui.icon('logout') }} Log out</button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="content">
+      <main class="page">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <p class="flash flash-{{ category }}" role="status">{{ message }}</p>
+          {% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+{% else %}
+  <main class="page page-plain">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <p class="flash flash-{{ category }}" role="status">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+    {% block content_guest %}{% endblock %}
+  </main>
+{% endif %}
+</body>
+</html>

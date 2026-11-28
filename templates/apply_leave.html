@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Apply for leave - Leave Manager{% endblock %}
+{% block content %}
+
+<div class="page-hero" style="margin-bottom:2rem;">
+  <h1>Apply for Leave ✈️</h1>
+  <p class="lead">You have <strong style="color:#fff;font-size:1.3em;">{{ g.user['leave_balance'] }}</strong> days remaining · Sundays are not counted</p>
+</div>
+
+<section class="card narrow">
+  {% if errors %}
+  <div class="flash flash-error" role="alert">
+    <p><strong>Fix the following:</strong></p>
+    <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <form method="post" class="form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field-row">
+      <div>
+        <label for="from_date">From date</label>
+        <input id="from_date" name="from_date" type="date" min="{{ today }}" value="{{ form.from_date }}" required>
+      </div>
+      <div>
+        <label for="to_date">To date</label>
+        <input id="to_date" name="to_date" type="date" min="{{ today }}" value="{{ form.to_date }}" required>
+      </div>
+    </div>
+
+    <label for="reason">Reason</label>
+    <textarea id="reason" name="reason" rows="4" maxlength="200" required placeholder="Briefly describe your reason...">{{ form.reason }}</textarea>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary">{{ ui.icon('apply') }} Send request</button>
+      <a class="btn btn-quiet-dark" href="{{ url_for('dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

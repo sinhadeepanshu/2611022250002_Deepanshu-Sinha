@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}My profile - Leave Manager{% endblock %}
+{% block content %}
+{% set u = g.user %}
+
+<!-- Profile hero -->
+<div class="page-hero" style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+  {{ ui.avatar(u['full_name'], 'avatar-xl') }}
+  <div>
+    <h1 style="color:#fff;">{{ u['full_name'] }}</h1>
+    <p style="color:rgba(255,255,255,.8);margin:0 0 .75rem;font-size:1rem;">
+      {{ u['designation'] }}{% if u['department'] %} · {{ u['department'] }}{% endif %}
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem;">
+      <span class="auth-feat">{{ u['role']|capitalize }}</span>
+      <span class="auth-feat">{{ u['employee_code'] }}</span>
+      {% if tenure %}<span class="auth-feat">🗓 {{ tenure }}</span>{% endif %}
+    </div>
+  </div>
+</div>
+
+<section class="grid-2 grid-profile" style="margin-top:1.5rem;">
+  <article class="card">
+    <h2>Personal &amp; job details</h2>
+    <dl class="facts facts-wide">
+      <div><dt>Full name</dt><dd>{{ u['full_name'] }}</dd></div>
+      <div><dt>Employee ID</dt><dd>{{ u['employee_code'] }}</dd></div>
+      <div><dt>Username</dt><dd>{{ u['username'] }}</dd></div>
+      <div><dt>Role</dt><dd>{{ u['role']|capitalize }}</dd></div>
+      <div><dt>Position</dt><dd>{{ u['designation'] or '—' }}</dd></div>
+      <div><dt>Department</dt><dd>{{ u['department'] or '—' }}</dd></div>
+      <div><dt>Email</dt><dd>{{ u['email'] or '—' }}</dd></div>
+      <div><dt>Phone</dt><dd>{{ u['phone'] or '—' }}</dd></div>
+      <div><dt>Location</dt><dd>{{ u['location'] or '—' }}</dd></div>
+      <div><dt>Date of joining</dt><dd>{{ u['joined_on']|pretty_date if u['joined_on'] else '—' }}</dd></div>
+      <div><dt>Reports to</dt><dd>{{ u['reports_to'] or '—' }}</dd></div>
+      {% if u['role'] == 'employee' %}
+      <div><dt>Leave balance</dt><dd><strong>{{ u['leave_balance'] }}</strong> of {{ annual_days }} days</dd></div>
+      {% endif %}
+    </dl>
+  </article>
+
+  <article class="card">
+    {% if u['role'] == 'employee' %}
+      <h2>My leave activity</h2>
+      <dl class="stat-list">
+        <div><dt>Total requests</dt><dd>{{ summary.total }}</dd></div>
+        <div><dt>Approved</dt><dd>{{ summary.approved }}</dd></div>
+        <div><dt>Pending</dt><dd>{{ summary.pending }}</dd></div>
+        <div><dt>Rejected</dt><dd>{{ summary.rejected }}</dd></div>
+        <div><dt>Days used</dt><dd>{{ used_days }}</dd></div>
+      </dl>
+    {% else %}
+      <h2>My responsibilities</h2>
+      <dl class="stat-list">
+        <div><dt>Employees managed</dt><dd>{{ summary.employees }}</dd></div>
+        <div><dt>Pending decisions</dt><dd>{{ summary['Pending'] }}</dd></div>
+        <div><dt>Approved</dt><dd>{{ summary['Approved'] }}</dd></div>
+        <div><dt>Rejected</dt><dd>{{ summary['Rejected'] }}</dd></div>
+      </dl>
+    {% endif %}
+  </article>
+</section>
+
+<section class="card section-gap">
+  <h2>{{ 'Recent activity' if u['role'] == 'employee' else 'Recent decisions' }}</h2>
+  {% if events %}
+  <ol class="timeline">
+    {% for e in events %}
+    <li class="tl-{{ e.kind }}">
+      <span class="tl-text">{{ e.text }}</span>
+      <time datetime="{{ e.date }}">{{ e.date|pretty_date }}</time>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="empty">Nothing yet. Activity will appear here as you use the app.</p>
+  {% endif %}
+</section>
+{% endblock %}

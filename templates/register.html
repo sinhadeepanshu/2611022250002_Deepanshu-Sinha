@@ -1,0 +1,69 @@
+{% extends "base_auth.html" %}
+{% block title %}Create account - Leave Manager{% endblock %}
+{% block auth_class %}auth-employee{% endblock %}
+
+{% block intro %}
+<h1>Join your team on Leave Manager.</h1>
+<p>Create your employee account and your manager will activate it once verified.</p>
+{% endblock %}
+
+{% block card %}
+<h2>Create employee account</h2>
+<p class="auth-sub">Fill in your details. Your manager will approve the account before you can sign in.</p>
+
+{% if errors %}
+<div class="flash flash-error" role="alert">
+  <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post" class="form" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label for="full_name">Full name</label>
+  <input id="full_name" name="full_name" type="text" value="{{ form.full_name }}" autocomplete="name" autofocus required>
+
+  <label for="username">Username</label>
+  <input id="username" name="username" type="text" value="{{ form.username }}" autocomplete="username" required>
+
+  <div class="field-row">
+    <div>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" required placeholder="Min 6 characters">
+    </div>
+    <div>
+      <label for="password2">Confirm password</label>
+      <input id="password2" name="password2" type="password" autocomplete="new-password" required>
+    </div>
+  </div>
+
+  <label for="email">Email address</label>
+  <input id="email" name="email" type="email" value="{{ form.email }}" autocomplete="email" required>
+
+  <div class="field-row">
+    <div>
+      <label for="designation">Job title <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+      <input id="designation" name="designation" type="text" value="{{ form.designation }}">
+    </div>
+    <div>
+      <label for="department">Department <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+      <input id="department" name="department" type="text" value="{{ form.department }}">
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div>
+      <label for="phone">Phone <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+      <input id="phone" name="phone" type="tel" value="{{ form.phone }}" autocomplete="tel">
+    </div>
+    <div>
+      <label for="location">Location <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+      <input id="location" name="location" type="text" value="{{ form.location }}">
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary btn-block">Create account</button>
+</form>
+
+<p class="switch-portal" style="margin-top:1rem;">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+{% endblock %}

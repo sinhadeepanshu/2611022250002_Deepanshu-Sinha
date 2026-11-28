@@ -1,0 +1,31 @@
+{% extends "base_auth.html" %}
+{% block title %}Verify OTP - Leave Manager{% endblock %}
+{% block auth_class %}auth-employee{% endblock %}
+
+{% block intro %}
+<h1>Two-step verification.</h1>
+<p>An OTP has been sent to your registered email address. Enter it below to complete sign-in.</p>
+{% endblock %}
+
+{% block card %}
+<h2>Enter your OTP</h2>
+<p class="auth-sub">Check your email (or the demo flash message above) for the 6-digit code.</p>
+
+{% if error %}<p class="flash flash-error" role="alert">{{ error }}</p>{% endif %}
+
+<form method="post" class="form" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label for="otp">One-time password</label>
+  <input id="otp" name="otp" type="text" inputmode="numeric" pattern="[0-9]{6}"
+         maxlength="6" autocomplete="one-time-code" autofocus required
+         placeholder="6-digit code" style="letter-spacing:.25em;font-size:1.4rem;">
+
+  <button type="submit" class="btn btn-primary btn-block">Verify &amp; sign in</button>
+</form>
+
+<p class="hint" style="margin-top:1rem;">
+  Entered the wrong credentials?
+  <a href="{{ url_for('login') }}">Go back to login</a>
+</p>
+{% endblock %}

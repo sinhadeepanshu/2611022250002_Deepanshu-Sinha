@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Employees - Leave Manager{% endblock %}
+{% block content %}
+
+<div class="page-hero">
+  <h1>Your Team 👥</h1>
+  <p class="lead">{{ employees|length }} employee{{ 's' if employees|length != 1 }} · positions, departments and leave status</p>
+  {% if pending_registrations %}
+  <a href="{{ url_for('manager_registrations') }}" class="btn-hero">
+    {{ ui.icon('apply') }} {{ pending_registrations }} pending registration{{ 's' if pending_registrations != 1 }}
+  </a>
+  {% endif %}
+</div>
+
+<section class="people">
+  {% for e in employees %}
+  <article class="card person">
+    <div class="person-top">
+      {{ ui.avatar(e['full_name'], 'avatar-lg') }}
+      <div>
+        <h2>{{ e['full_name'] }}</h2>
+        <p class="position">{{ e['designation'] or '—' }}</p>
+      </div>
+    </div>
+
+    <dl class="facts">
+      <div><dt>Department</dt><dd>{{ e['department'] or '—' }}</dd></div>
+      <div><dt>Employee ID</dt><dd>{{ e['employee_code'] }}</dd></div>
+      <div><dt>Email</dt><dd>{{ e['email'] or '—' }}</dd></div>
+      <div><dt>Phone</dt><dd>{{ e['phone'] or '—' }}</dd></div>
+      <div><dt>Location</dt><dd>{{ e['location'] or '—' }}</dd></div>
+      <div><dt>Joined</dt><dd>{{ e['joined_on']|pretty_date if e['joined_on'] else '—' }}</dd></div>
+    </dl>
+
+    <div class="person-leave">
+      <div class="hbar-head">
+        <span>Leave used</span>
+        <b>{{ e['approved_days'] }} of {{ annual_days }} days</b>
+      </div>
+      <div class="hbar-track">
+        <div class="hbar-fill" style="width:{{ ((e['approved_days'] / annual_days) * 100)|round|int }}%"></div>
+      </div>
+      <p class="muted">
+        {{ e['leave_balance'] }} days left ·
+        {{ e['pending_count'] }} pending ·
+        {{ e['total_requests'] }} request{{ 's' if e['total_requests'] != 1 }}
+      </p>
+    </div>
+
+    <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line);">
+      <a href="{{ url_for('edit_employee', employee_id=e['id']) }}"
+         class="btn btn-quiet-dark" style="font-size:.85rem;padding:.45rem 1rem;">
+        ✏️ Edit profile &amp; balance
+      </a>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

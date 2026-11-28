@@ -1,0 +1,43 @@
+{% extends "base_auth.html" %}
+{% block title %}Employee sign in - Leave Manager{% endblock %}
+{% block auth_class %}auth-employee{% endblock %}
+
+{% block intro %}
+<h1>Plan your time off with confidence.</h1>
+<p>Check your leave balance, apply in a minute and follow every request until your manager decides.</p>
+{% endblock %}
+
+{% block card %}
+<h2>Employee sign in</h2>
+<p class="auth-sub">Use the username and password given by your company.</p>
+
+{% if error %}<p class="flash flash-error" role="alert">{{ error }}</p>{% endif %}
+
+<form method="post" class="form" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label for="username">Username</label>
+  <input id="username" name="username" type="text" value="{{ username }}" autocomplete="username" autofocus required>
+
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+  <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+</form>
+
+<p class="hint">Login is blocked for a few minutes after {{ max_attempts }} wrong attempts.</p>
+<p class="switch-portal">Are you a manager? <a href="{{ url_for('manager_login') }}">Go to the manager login</a></p>
+<p class="switch-portal">New employee? <a href="{{ url_for('register') }}">Create an account</a></p>
+
+<details class="demo">
+  <summary>Demo employee accounts</summary>
+  <table class="table table-compact">
+    <thead><tr><th>Username</th><th>Password</th></tr></thead>
+    <tbody>
+      <tr><td>alice</td><td>alice123</td></tr>
+      <tr><td>bob</td><td>bob123</td></tr>
+      <tr><td>carol</td><td>carol123</td></tr>
+    </tbody>
+  </table>
+</details>
+{% endblock %}

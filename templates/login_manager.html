@@ -1,0 +1,39 @@
+{% extends "base_auth.html" %}
+{% block title %}Manager sign in - Leave Manager{% endblock %}
+{% block auth_class %}auth-manager{% endblock %}
+
+{% block intro %}
+<h1>Manager console</h1>
+<p>Review pending requests, keep leave balances accurate and see how your team is using time off.</p>
+{% endblock %}
+
+{% block card %}
+<p class="auth-badge">{{ ui.icon('shield') }} Authorised managers only</p>
+<h2>Manager sign in</h2>
+<p class="auth-sub">Sign in with your manager account to open the console.</p>
+
+{% if error %}<p class="flash flash-error" role="alert">{{ error }}</p>{% endif %}
+
+<form method="post" class="form" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label for="username">Manager username</label>
+  <input id="username" name="username" type="text" value="{{ username }}" autocomplete="username" autofocus required>
+
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+  <button type="submit" class="btn btn-primary btn-block">Open console</button>
+</form>
+
+<p class="hint">Login is blocked for a few minutes after {{ max_attempts }} wrong attempts.</p>
+<p class="switch-portal">Are you an employee? <a href="{{ url_for('login') }}">Go to the employee login</a></p>
+
+<details class="demo">
+  <summary>Demo manager account</summary>
+  <table class="table table-compact">
+    <thead><tr><th>Username</th><th>Password</th></tr></thead>
+    <tbody><tr><td>manager</td><td>manager123</td></tr></tbody>
+  </table>
+</details>
+{% endblock %}

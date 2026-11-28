@@ -1,0 +1,63 @@
+{% import "_macros.html" as ui %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sign in - Leave Manager{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth {% block auth_class %}{% endblock %}">
+
+  <!-- Animated background particles -->
+  <div class="auth-particles" id="particles"></div>
+
+  <!-- Floating orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="auth-layout">
+    <section class="auth-intro">
+      <p class="auth-brand">{{ ui.icon('calendar') }} Leave Manager</p>
+      {% block intro %}{% endblock %}
+
+      <div class="auth-features">
+        <span class="auth-feat">{{ ui.icon('shield') }} Secure login</span>
+        <span class="auth-feat">{{ ui.icon('calendar') }} Smart scheduling</span>
+        <span class="auth-feat">{{ ui.icon('team') }} Team overview</span>
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <p class="flash flash-{{ category }}" role="status">{{ message }}</p>
+          {% endfor %}
+        {% endwith %}
+        {% block card %}{% endblock %}
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Generate floating particles
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 22; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 18 + 6;
+      p.style.cssText = `
+        width:${size}px; height:${size}px;
+        left:${Math.random()*100}%;
+        animation-duration:${Math.random()*18+10}s;
+        animation-delay:${Math.random()*15}s;
+        opacity:${Math.random()*.18+.06};
+      `;
+      container.appendChild(p);
+    }
+  </script>
+</body>
+</html>

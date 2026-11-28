@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Dashboard - Leave Manager{% endblock %}
+{% block content %}
+
+<!-- Hero banner -->
+<div class="page-hero">
+  <h1>Hello, {{ g.user['full_name'].split()[0] }} 👋</h1>
+  <p class="lead">{{ g.user['designation'] }}{% if g.user['department'] %} · {{ g.user['department'] }}{% endif %} · Leave summary for {{ year }}</p>
+  <a href="{{ url_for('apply_leave') }}" class="btn-hero">{{ ui.icon('apply') }} Apply for leave</a>
+</div>
+
+<section class="kpis" aria-label="Leave summary">
+  {{ ui.kpi('Leave balance', g.user['leave_balance'], 'days left of ' ~ annual_days, 'tone-accent') }}
+  {{ ui.kpi('Days used', used_days, 'approved leave taken') }}
+  {{ ui.kpi('Pending requests', summary.pending, summary.pending_days ~ ' days awaiting approval') }}
+  {% if summary.next_leave %}
+    {{ ui.kpi('Next leave', summary.next_leave['from_date']|short_date, summary.next_leave['days'] ~ ' days approved') }}
+  {% else %}
+    {{ ui.kpi('Next leave', 'None', 'no upcoming approved leave') }}
+  {% endif %}
+</section>
+
+<section class="grid-2">
+  <article class="card">
+    <h2>Leave balance</h2>
+    <p class="card-sub">Hover a slice to focus it.</p>
+    {{ ui.donut(donut, g.user['leave_balance'], 'days left') }}
+  </article>
+
+  <article class="card chart-card">
+    <input type="radio" name="chart-view" id="view-approved" checked>
+    <input type="radio" name="chart-view" id="view-all">
+    <div class="chart-head">
+      <div>
+        <h2>Leave days by month</h2>
+        <p class="card-sub">{{ year }} · Sundays not counted</p>
+      </div>
+      <div class="toggle" role="group" aria-label="Chart view">
+        <label for="view-approved">Approved</label>
+        <label for="view-all">+ Pending</label>
+      </div>
+    </div>
+    <div class="view view-approved">{{ ui.bar_chart(approved_bars) }}</div>
+    <div class="view view-all">{{ ui.bar_chart(all_bars) }}</div>
+  </article>
+</section>
+
+<section aria-labelledby="history-heading" class="section-gap">
+  <div class="page-head" style="margin-bottom:.75rem;">
+    <h2 id="history-heading" style="font-size:1.2rem;">My leave requests</h2>
+  </div>
+  {% if leave_requests %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>From</th><th>To</th><th class="num">Days</th>
+          <th>Reason</th><th>Applied on</th><th>Status</th><th>Manager note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in leave_requests %}
+        <tr>
+          <td>{{ r['from_date']|pretty_date }}</td>
+          <td>{{ r['to_date']|pretty_date }}</td>
+          <td class="num"><strong>{{ r['days'] }}</strong></td>
+          <td class="reason">{{ r['reason'] }}</td>
+          <td>{{ r['applied_on']|pretty_date }}</td>
+          <td><span class="status status-{{ r['status']|lower }}">{{ r['status'] }}</span></td>
+          <td class="reason">
+            {% if r['manager_note'] %}
+              {{ r['manager_note'] }}
+            {% elif r['status'] == 'Pending' %}
+              <span class="muted">Awaiting decision</span>
+            {% else %}
+              <span class="muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">✨ No leave requests yet. <a href="{{ url_for('apply_leave') }}">Apply for your first leave.</a></p>
+  {% endif %}
+</section>
+{% endblock %}

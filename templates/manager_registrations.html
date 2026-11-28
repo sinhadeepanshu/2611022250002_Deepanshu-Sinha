@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}New Account Requests - Leave Manager{% endblock %}
+{% block content %}
+
+<div class="page-hero">
+  <h1>New Account Requests 📝</h1>
+  <p class="lead">
+    {% if pending %}
+      {{ pending|length }} registration{{ 's' if pending|length != 1 }} waiting for your approval
+    {% else %}
+      No pending registrations right now
+    {% endif %}
+  </p>
+</div>
+
+{% if pending %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Job title</th>
+        <th>Department</th>
+        <th>Registered on</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for emp in pending %}
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:.7rem;">
+            {{ ui.avatar(emp['full_name']) }}
+            <strong>{{ emp['full_name'] }}</strong>
+          </div>
+        </td>
+        <td>{{ emp['username'] }}</td>
+        <td>{{ emp['email'] or '—' }}</td>
+        <td>{{ emp['designation'] or '—' }}</td>
+        <td>{{ emp['department'] or '—' }}</td>
+        <td>{{ emp['joined_on']|pretty_date if emp['joined_on'] else '—' }}</td>
+        <td>
+          <div class="decision">
+            <form method="post" action="{{ url_for('decide_registration', user_id=emp['id']) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" name="action" value="approve" class="btn btn-approve">✓ Approve</button>
+            </form>
+            <form method="post" action="{{ url_for('decide_registration', user_id=emp['id']) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" name="action" value="reject" class="btn btn-reject">✗ Reject</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty">🎉 All caught up! New account requests will appear here.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Manager dashboard - Leave Manager{% endblock %}
+{% block content %}
+
+<!-- Hero banner -->
+<div class="page-hero">
+  <h1>Manager Dashboard 📊</h1>
+  <p class="lead">
+    {% if pending %}{{ pending|length }} request{{ 's' if pending|length != 1 }} waiting for your decision.
+    {% else %}All caught up — nothing waiting for a decision.{% endif %}
+  </p>
+  <a class="btn-hero" href="{{ url_for('manager_employees') }}">{{ ui.icon('team') }} View all employees</a>
+</div>
+
+<section class="kpis" aria-label="Summary">
+  {{ ui.kpi('Pending requests', counts['Pending'], 'need a decision', 'tone-accent') }}
+  {{ ui.kpi('Approved', counts['Approved'], 'requests so far') }}
+  {{ ui.kpi('Rejected', counts['Rejected'], 'requests so far') }}
+  {{ ui.kpi('Team size', employee_count, 'employees') }}
+</section>
+
+<section class="grid-2">
+  <article class="card">
+    <h2>Requests by status</h2>
+    <p class="card-sub">Hover a slice or legend row to focus.</p>
+    {{ ui.donut(donut, counts['Pending'] + counts['Approved'] + counts['Rejected'], 'requests') }}
+  </article>
+
+  <article class="card">
+    <h2>Leave used per employee</h2>
+    <p class="card-sub">Approved days out of {{ annual_days }}.</p>
+    {{ ui.hbar_list(employee_usage) }}
+  </article>
+</section>
+
+<section class="card section-gap">
+  <h2>Approved leave days by month</h2>
+  <p class="card-sub">{{ year }}, whole team · Sundays not counted</p>
+  {{ ui.bar_chart(month_bars) }}
+</section>
+
+<!-- Pending requests -->
+<section class="section-gap" aria-labelledby="pending-heading">
+  <h2 id="pending-heading" style="font-size:1.2rem;margin-bottom:.75rem;">
+    ⏳ Pending requests
+  </h2>
+  {% if pending %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Employee</th><th>From</th><th>To</th>
+          <th class="num">Days</th><th class="num">Balance</th>
+          <th>Reason</th><th>Decision &amp; note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in pending %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:.6rem;">
+              {{ ui.avatar(r['full_name']) }}
+              <strong>{{ r['full_name'] }}</strong>
+            </div>
+          </td>
+          <td>{{ r['from_date']|pretty_date }}</td>
+          <td>{{ r['to_date']|pretty_date }}</td>
+          <td class="num"><strong>{{ r['days'] }}</strong></td>
+          <td class="num">
+            {{ r['leave_balance'] }}
+            {% if r['days'] > r['leave_balance'] %}<span class="warn">Over balance</span>{% endif %}
+          </td>
+          <td class="reason">{{ r['reason'] }}</td>
+          <td>
+            <form method="post" action="{{ url_for('decide_leave', request_id=r['id']) }}" class="decision-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <textarea name="manager_note" class="decision-note"
+                        placeholder="Add a note (optional)..." rows="2"></textarea>
+              <div class="decision">
+                <button type="submit" name="action" value="approve" class="btn btn-approve">✓ Approve</button>
+                <button type="submit" name="action" value="reject"  class="btn btn-reject">✗ Reject</button>
+              </div>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">🎉 All caught up! New requests will appear here.</p>
+  {% endif %}
+</section>
+
+<!-- Recent decisions -->
+<section aria-labelledby="recent-heading" class="section-gap">
+  <h2 id="recent-heading" style="font-size:1.2rem;margin-bottom:.75rem;">📋 Recent decisions</h2>
+  {% if decided %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Employee</th><th>From</th><th>To</th>
+          <th class="num">Days</th><th>Decided on</th><th>Status</th><th>Manager note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in decided %}
+        <tr>
+          <td>{{ r['full_name'] }}</td>
+          <td>{{ r['from_date']|pretty_date }}</td>
+          <td>{{ r['to_date']|pretty_date }}</td>
+          <td class="num">{{ r['days'] }}</td>
+          <td>{{ r['decided_on']|pretty_date }}</td>
+          <td><span class="status status-{{ r['status']|lower }}">{{ r['status'] }}</span></td>
+          <td class="reason">{{ r['manager_note'] or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">No decisions yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
